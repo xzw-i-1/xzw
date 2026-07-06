@@ -1,7 +1,11 @@
-# Core dependencies
+﻿# Core dependencies
 pydantic>=2.0
 httpx>=0.25
 aiofiles>=23.0
+
+# Web server (for the chat UI)
+fastapi>=0.100
+uvicorn[standard]>=0.20
 
 # LLM providers (install what you need)
 # openai>=1.0          # OpenAI / Azure OpenAI
@@ -13,4 +17,3 @@ aiofiles>=23.0
 # pytest-cov>=4.0
 # mypy>=1.0
 # ruff>=0.1
-*** End Patch
