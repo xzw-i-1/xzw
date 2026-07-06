@@ -1,0 +1,16 @@
+# Core dependencies
+pydantic>=2.0
+httpx>=0.25
+aiofiles>=23.0
+
+# LLM providers (install what you need)
+# openai>=1.0          # OpenAI / Azure OpenAI
+# anthropic>=0.30      # Anthropic Claude
+
+# Development
+# pytest>=7.0
+# pytest-asyncio>=0.21
+# pytest-cov>=4.0
+# mypy>=1.0
+# ruff>=0.1
+*** End Patch
