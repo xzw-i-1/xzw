@@ -45,3 +45,7 @@ agentforge_data/
 .env.local
 .env.production
 *** End Patch
+
+# Temp files
+fix_*.py
+test_*.py
