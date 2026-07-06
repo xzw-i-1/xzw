@@ -16,8 +16,7 @@ from agentforge.core.agent import Agent
 from agentforge.core.llm import OpenAIProvider
 from agentforge.prompts.support_agent import SYSTEM_PROMPT, QUICK_REPLIES, RESOURCES
 from agentforge.rag.knowledge_base import KnowledgeBase
-from agentforge.rag.embeddings import OpenAIEmbedding, LocalEmbedding
-from agentforge.rag.simple_embedding import SimpleKeywordEmbedding
+from agentforge.rag.embeddings import OpenAIEmbedding
 from agentforge.rag.seed_data import KNOWLEDGE_DOCUMENTS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -48,23 +47,12 @@ def get_kb() -> KnowledgeBase:
     if knowledge_base is not None:
         return knowledge_base
 
-    api_key = os.getenv("OPENAI_API_KEY")
-    if api_key:
-        logger.info("Initializing RAG with OpenAI embeddings")
-        from agentforge.rag.embeddings import OpenAIEmbedding
-        provider = OpenAIEmbedding(api_key=api_key)
-    else:
-        try:
-            logger.info("Initializing RAG with sentence-transformers")
-            from agentforge.rag.embeddings import LocalEmbedding
-            provider = LocalEmbedding()
-        except ImportError:
-            logger.info("Initializing RAG with keyword fallback")
-            from agentforge.rag.simple_embedding import SimpleKeywordEmbedding
-            provider = SimpleKeywordEmbedding()
+    logger.info("Initializing RAG with keyword embedding (zero deps)")
+    from agentforge.rag.simple_embedding import SimpleKeywordEmbedding
+    provider = SimpleKeywordEmbedding()
 
     knowledge_base = KnowledgeBase(embedding_provider=provider)
-    logger.info("Knowledge base initialized with dimension %d", knowledge_base.embedding.dimension)
+    logger.info("Knowledge base initialized")
     return knowledge_base
 
 
@@ -88,7 +76,8 @@ def get_or_create_agent(session_id: str) -> Agent:
 
         provider = OpenAIProvider(
             api_key=api_key,
-            model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
+            base_url=os.getenv("LLM_BASE_URL", "https://api.deepseek.com"),
+            model=os.getenv("LLM_MODEL", "deepseek-chat"),
             temperature=0.7,
         )
         agent = Agent(
@@ -258,6 +247,6 @@ if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
     host = os.getenv("HOST", "0.0.0.0")
     print(f"?? 心桥 — 失业心理支持助手启动: http://localhost:{port}")
-    print(f"   RAG: {'已启用' if os.getenv('OPENAI_API_KEY') else '使用本地模型（需安装 sentence-transformers）'}")
+    print("   RAG: 关键词匹配引擎 (无依赖)")
     print(f"   设置 OPENAI_API_KEY 环境变量可获得更好的 RAG 效果")
     uvicorn.run(app, host=host, port=port)
